@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>威胁防护测试统计报告 2025-2026 | Kaspersky vs Bitdefender vs ESET</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js">
+</script>
+<style>
+/* ============================================================
+   CYBERPUNK / TECH THEME — Interactive AV Threat Protection Report
+   ============================================================ */
+:root {
+  --bg-deep: #060b14;
+  --bg-card: rgba(14, 22, 40, 0.85);
+  --bg-table: rgba(10, 18, 34, 0.9);
+  --border-glow: rgba(96, 165, 250, 0.25);
+  --border-subtle: rgba(255,255,255,0.06);
+  --text: #c8d6e5;
+  --text-bright: #e8f0f8;
+  --text-dim: #6b7d95;
+  --ksn: #00e0a8; --ksn-glow: rgba(0,224,168,0.3);
+  --bdf: #ff4466; --bdf-glow: rgba(255,68,102,0.3);
+  --est: #3399ff; --est-glow: rgba(51,153,255,0.3);
+  --gold: #f0c040; --gold-glow: rgba(240,192,64,0.35);
+  --green: #3ceaaa; --green-dim: rgba(60,234,170,0.18);
+  --red: #ff5577; --red-dim: rgba(255,85,119,0.18);
+  --blue: #55aaff; --blue-dim: rgba(85,170,255,0.15);
+  --accent: #7c5cfc; --accent-glow: rgba(124,92,252,0.4);
+  --font-mono: 'Cascadia Code','Fira Code','JetBrains Mono','Consolas',monospace;
+  --font-sans: 'Inter','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  --nav-h: 64px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
+
+/* ---- Background ---- */
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-deep);
+  color: var(--text);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(124,92,252,0.03) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(124,92,252,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridPulse 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes gridPulse {
+  0%,100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none; opacity: 0.5;
+}
+
+/* ---- Particles ---- */
+.particles {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 2px; height: 2px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+  animation: floatUp linear infinite;
+  opacity: 0;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+/* ---- Sticky Nav ---- */
+.nav-bar {
+  position: sticky; top: 0; z-index: 1000;
+  background: rgba(6, 11, 20, 0.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(124,92,252,0.2);
+  height: var(--nav-h);
+  display: flex; align-items: center; padding: 0 24px; gap: 8px;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.5);
+}
+.nav-logo {
+  font-weight: 900; font-size: 1.1em;
+  background: linear-gradient(135deg, var(--ksn), var(--accent), var(--est));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-right: auto; white-space: nowrap;
+}
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.nav-links a {
+  color: var(--text-dim); text-decoration: none; font-size: 0.8em;
+  padding: 8px 14px; border-radius: 8px; transition: all 0.25s;
+  font-weight: 600; letter-spacing: 0.3px; white-space: nowrap;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text-bright); background: rgba(124,92,252,0.15);
+  box-shadow: 0 0 16px rgba(124,92,252,0.15);
+}
+
+/* ---- Container ---- */
+.container { max-width: 1480px; margin: 0 auto; padding: 32px 24px 60px; position: relative; z-index: 1; }
+
+/* ---- Hero ---- */
+.hero { text-align: center; padding: 40px 0 20px; position: relative; }
+.hero h1 {
+  font-size: 2.8em; font-weight: 900; letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--ksn) 0%, var(--accent) 40%, var(--est) 70%, var(--bdf) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 24px rgba(124,92,252,0.3));
+  margin-bottom: 8px;
+}
+.hero h1::after {
+  content: ''; display: block; width: 60%; height: 2px; margin: 10px auto 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  border-radius: 2px;
+}
+.hero .subtitle { font-size: 1.05em; color: var(--text-dim); margin-top: 14px; line-height: 1.7; }
+.hero .subtitle .lab-tag {
+  display: inline-block; padding: 2px 10px; margin: 0 3px;
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 3px;
+  font-family: var(--font-mono); font-size: 0.8em;
+  color: var(--text-bright); letter-spacing: 0.5px;
+}
+
+/* ---- Live Counter Dashboard ---- */
+.counter-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin: 32px 0 40px;
+}
+.counter-card {
+  background: var(--bg-card); backdrop-filter: blur(20px);
+  border-radius: 14px; padding: 22px 18px; text-align: center;
+  border: 1px solid var(--border-subtle);
+  transition: all 0.35s ease;
+  position: relative; overflow: hidden;
+}
+.counter-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 14px 14px 0 0;
+}
+.counter-card:hover { transform: translateY(-4px); }
+.counter-card .c-value {
+  font-size: 2.6em; font-weight: 900; font-family: var(--font-mono);
+  letter-spacing: -1px; line-height: 1.1;
+}
+.counter-card .c-label { font-size: 0.82em; color: var(--text-dim); margin-top: 6px; }
+.cc-ksn::before { background: var(--ksn); }
+.cc-ksn:hover { box-shadow: 0 8px 36px var(--ksn-glow); }
+.cc-ksn .c-value { color: var(--ksn); }
+.cc-bdf::before { background: var(--bdf); }
+.cc-bdf:hover { box-shadow: 0 8px 36px var(--bdf-glow); }
+.cc-bdf .c-value { color: var(--bdf); }
+.cc-est::before { background: var(--est); }
+.cc-est:hover { box-shadow: 0 8px 36px var(--est-glow); }
+.cc-est .c-value { color: var(--est); }
+
+/* ---- Section Header ---- */
+.section-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+  padding: 14px 20px;
+  background: rgba(14,22,40,0.7); backdrop-filter: blur(10px);
+  border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);
+}
+.section-header .s-icon { font-size: 1.5em; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: rgba(124,92,252,0.12); border-radius: 10px; border: 1px solid rgba(124,92,252,0.25); }
+.section-header .s-title { font-size: 1.2em; font-weight: 800; color: var(--text-bright); }
+.section-header .s-subtitle { font-size: 0.8em; color: var(--text-dim); margin-left: auto; font-family: var(--font-mono); opacity: 0.6; }
+
+/* ---- Chart Wrappers ---- */
+.charts-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 24px; margin-bottom: 40px;
+}
+@media (max-width: 960px) { .charts-row { grid-template-columns: 1fr; } }
+.chart-box {
+  background: var(--bg-card); backdrop-filter: blur(20px);
+  border-radius: 16px; padding: 24px; border: 1px solid var(--border-subtle);
+  position: relative;
+}
+.chart-box h3 { font-size: 1em; font-weight: 800; color: var(--text-bright); margin-bottom: 16px; text-align: center; }
+.chart-box canvas { max-height: 380px; }
+
+/* ---- Tabs ---- */
+.tab-nav {
+  display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 10px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(14,22,40,0.6); color: var(--text-dim);
+  cursor: pointer; font-size: 0.85em; font-weight: 700;
+  transition: all 0.25s; font-family: var(--font-sans);
+  backdrop-filter: blur(10px);
+}
+.tab-btn:hover { color: var(--text-bright); border-color: rgba(124,92,252,0.3); }
+.tab-btn.active {
+  background: rgba(124,92,252,0.2); color: var(--text-bright);
+  border-color: rgba(124,92,252,0.5);
+  box-shadow: 0 0 20px rgba(124,92,252,0.2);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ---- Table ---- */
+.table-wrap {
+  background: var(--bg-table); backdrop-filter: blur(16px);
+  border-radius: 14px; overflow-x: auto;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 4px 32px rgba(0,0,0,0.35);
+  margin-bottom: 20px; transition: box-shadow 0.3s;
+}
+.table-wrap:hover { box-shadow: 0 4px 40px rgba(124,92,252,0.08); }
+table { width: 100%; border-collapse: collapse; font-size: 0.88em; min-width: 700px; }
+thead th {
+  background: rgba(12, 25, 50, 0.95); padding: 14px 10px;
+  font-weight: 700; font-size: 0.8em; text-transform: uppercase;
+  letter-spacing: 0.6px; text-align: center; color: #8899bb;
+  border-bottom: 2px solid rgba(124,92,252,0.3); white-space: nowrap;
+  cursor: pointer; user-select: none; position: relative;
+}
+thead th:hover { color: var(--text-bright); }
+thead th .sort-icon { font-size: 0.7em; margin-left: 4px; opacity: 0.4; }
+thead th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+tbody td {
+  padding: 12px 10px; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.035);
+  vertical-align: middle; transition: background 0.2s;
+}
+tbody tr:hover td { background: rgba(124,92,252,0.06); }
+tbody tr:last-child td { border-bottom: none; }
+
+/* Vendor styles */
+.vn { font-weight: 800; font-size: 0.95em; letter-spacing: 0.3px; }
+.vn-ksn { color: var(--ksn); }
+.vn-bdf { color: var(--bdf); }
+.vn-est { color: var(--est); }
+.s-perfect { color: var(--gold); font-weight: 900; font-size: 1.05em; text-shadow: 0 0 12px var(--gold-glow); }
+.s-excel { color: var(--green); font-weight: 700; }
+.s-good { color: var(--blue); font-weight: 600; }
+.s-warn { color: var(--red); }
+.period-label { font-weight: 800; color: var(--text-bright); font-size: 0.9em; font-family: var(--font-mono); }
+
+/* Badges */
+.badge {
+  display: inline-block; padding: 4px 12px; border-radius: 20px;
+  font-size: 0.76em; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap;
+}
+.badge-gold { background: rgba(240,192,64,0.15); color: var(--gold); border: 1px solid rgba(240,192,64,0.3); }
+.badge-silver { background: rgba(180,190,200,0.12); color: #bcc8d6; border: 1px solid rgba(180,190,200,0.2); }
+.badge-bronze { background: rgba(210,140,70,0.15); color: #d49850; border: 1px solid rgba(210,140,70,0.25); }
+.badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(60,234,170,0.25); }
+.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,85,119,0.25); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(85,170,255,0.2); }
+.badge-accent { background: rgba(124,92,252,0.15); color: #9b80ff; border: 1px solid rgba(124,92,252,0.3); }
+
+.row-hl td { background: rgba(124,92,252,0.03); }
+
+/* ---- Summary Cards ---- */
+.summary-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 24px; margin-bottom: 44px;
+}
+@media (max-width: 860px) { .summary-grid { grid-template-columns: 1fr; } }
+.glass-card {
+  background: var(--bg-card); backdrop-filter: blur(20px);
+  border-radius: 16px; padding: 28px 24px 20px;
+  border: 1px solid var(--border-subtle);
+  position: relative; overflow: hidden;
+  transition: all 0.35s ease;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+}
+.glass-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: 16px 16px 0 0;
+}
+.glass-card:hover { transform: translateY(-4px); }
+.card-ksn { border-color: rgba(0,224,168,0.2); }
+.card-ksn::before { background: linear-gradient(90deg, var(--ksn), #00c896); }
+.card-ksn:hover { box-shadow: 0 8px 48px var(--ksn-glow); }
+.card-bdf { border-color: rgba(255,68,102,0.2); }
+.card-bdf::before { background: linear-gradient(90deg, var(--bdf), #ff6680); }
+.card-bdf:hover { box-shadow: 0 8px 48px var(--bdf-glow); }
+.card-est { border-color: rgba(51,153,255,0.2); }
+.card-est::before { background: linear-gradient(90deg, var(--est), #55bbff); }
+.card-est:hover { box-shadow: 0 8px 48px var(--est-glow); }
+.glass-card h3 { font-size: 1.2em; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.glass-card h3 .vendor-dot { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1em; color: #fff; }
+.dot-ksn { background: var(--ksn); box-shadow: 0 0 16px var(--ksn-glow); }
+.dot-bdf { background: var(--bdf); box-shadow: 0 0 16px var(--bdf-glow); }
+.dot-est { background: var(--est); box-shadow: 0 0 16px var(--est-glow); }
+.glass-card ul { list-style: none; }
+.glass-card li {
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.9em; gap: 12px;
+}
+.glass-card li:last-child { border-bottom: none; }
+.glass-card li span:first-child { color: var(--text-dim); font-size: 0.85em; white-space: nowrap; }
+.glass-card li strong { text-align: right; font-weight: 700; }
+
+/* ---- Scenario Engine ---- */
+.scenario-wrap {
+  background: var(--bg-card); backdrop-filter: blur(20px);
+  border-radius: 16px; padding: 28px; margin-bottom: 40px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+}
+.scenario-wrap h3 { font-size: 1.2em; font-weight: 800; color: var(--text-bright); margin-bottom: 6px; text-align: center; }
+.scenario-wrap .sc-sub { text-align: center; font-size: 0.85em; color: var(--text-dim); margin-bottom: 24px; }
+.scenario-options { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+.sc-opt {
+  padding: 12px 22px; border-radius: 24px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(14,22,40,0.6);
+  color: var(--text-dim); font-weight: 700; font-size: 0.88em;
+  transition: all 0.3s; font-family: var(--font-sans);
+}
+.sc-opt:hover { border-color: rgba(124,92,252,0.4); color: var(--text-bright); }
+.sc-opt.selected {
+  background: rgba(124,92,252,0.25); color: var(--text-bright);
+  border-color: rgba(124,92,252,0.6);
+  box-shadow: 0 0 24px rgba(124,92,252,0.25);
+}
+.sc-result {
+  background: rgba(10,18,34,0.8); border-radius: 14px; padding: 24px;
+  border: 1px solid rgba(255,255,255,0.06); text-align: center;
+  display: none;
+}
+.sc-result.show { display: block; animation: fadeSlideIn 0.4s ease; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sc-result .rec-vendor {
+  font-size: 2em; font-weight: 900; margin-bottom: 8px;
+}
+.sc-result .rec-reason { color: var(--text-dim); font-size: 0.9em; line-height: 1.6; }
+.sc-result .rec-badge { display: inline-block; margin-top: 10px; }
+
+/* ---- Battle Mode ---- */
+.battle-wrap {
+  background: var(--bg-card); backdrop-filter: blur(20px);
+  border-radius: 16px; padding: 28px; margin-bottom: 40px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+}
+.battle-wrap h3 { text-align: center; font-size: 1.2em; font-weight: 800; color: var(--text-bright); margin-bottom: 6px; }
+.battle-selectors { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 20px 0; }
+.battle-sel {
+  padding: 14px 28px; border-radius: 14px; cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.1); background: rgba(14,22,40,0.6);
+  color: var(--text); font-weight: 800; font-size: 1em;
+  transition: all 0.3s; font-family: var(--font-sans);
+}
+.battle-sel:hover { border-color: rgba(124,92,252,0.4); }
+.battle-sel.sel-ksn.selected { border-color: var(--ksn); box-shadow: 0 0 28px var(--ksn-glow); color: var(--ksn); background: rgba(0,224,168,0.08); }
+.battle-sel.sel-bdf.selected { border-color: var(--bdf); box-shadow: 0 0 28px var(--bdf-glow); color: var(--bdf); background: rgba(255,68,102,0.08); }
+.battle-sel.sel-est.selected { border-color: var(--est); box-shadow: 0 0 28px var(--est-glow); color: var(--est); background: rgba(51,153,255,0.08); }
+.battle-vs { font-size: 1.5em; font-weight: 900; color: var(--accent); }
+.battle-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px;
+  align-items: start; display: none;
+}
+.battle-grid.show { display: grid; }
+@media (max-width: 700px) { .battle-grid { grid-template-columns: 1fr; } .battle-vs-col { display: none; } }
+.battle-col {
+  background: rgba(10,18,34,0.7); border-radius: 14px; padding: 20px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.battle-col h4 { font-weight: 800; font-size: 1.1em; margin-bottom: 14px; }
+.battle-col .battle-stat {
+  display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88em;
+}
+.battle-col .battle-stat:last-child { border-bottom: none; }
+.battle-col .battle-stat .bs-label { color: var(--text-dim); }
+.battle-col .battle-stat .bs-val { font-weight: 700; }
+.battle-vs-col { display: flex; align-items: center; justify-content: center; font-size: 1.4em; font-weight: 900; color: var(--accent); padding-top: 60px; }
+.battle-winner {
+  text-align: center; padding: 16px; margin-top: 16px;
+  background: rgba(124,92,252,0.08); border-radius: 12px;
+  border: 1px solid rgba(124,92,252,0.2); display: none;
+}
+.battle-winner.show { display: block; }
+.battle-winner .winner-name { font-size: 1.3em; font-weight: 900; }
+
+/* ---- Verdict ---- */
+.verdict-wrap {
+  background: linear-gradient(135deg, rgba(14,22,40,0.9), rgba(20,30,55,0.9));
+  backdrop-filter: blur(20px); border-radius: 16px; padding: 28px; margin-top: 40px;
+  border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 40px rgba(0,0,0,0.4);
+}
+.verdict-wrap h3 { text-align: center; font-size: 1.3em; margin-bottom: 20px; color: var(--text-bright); font-weight: 800; }
+.verdict-wrap table { background: transparent; min-width: auto; }
+.verdict-wrap tbody td { font-size: 0.9em; text-align: left; padding: 10px 12px; }
+.verdict-wrap tbody td:first-child { font-weight: 700; color: var(--text-bright); white-space: nowrap; }
+
+/* ---- Feature Comparison Grid ---- */
+.feat-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 1px; background: rgba(255,255,255,0.04); border-radius: 14px; overflow: hidden;
+  margin-bottom: 40px;
+}
+.feat-grid > div {
+  padding: 14px 16px; background: rgba(10,18,34,0.9); font-size: 0.85em;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.feat-hdr { font-weight: 800; color: var(--text-bright); background: rgba(12,25,50,0.95) !important; font-size: 0.82em !important; text-transform: uppercase; letter-spacing: 0.5px; }
+.feat-label { color: var(--text-dim); justify-content: flex-start !important; text-align: left !important; font-weight: 600; }
+.feat-yes { color: var(--green); font-weight: 700; }
+.feat-no { color: var(--text-dim); }
+.feat-partial { color: var(--blue); }
+
+/* ---- Sources ---- */
+.sources {
+  margin-top: 40px; padding: 20px 24px;
+  background: rgba(10,16,28,0.7); border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.8em; color: var(--text-dim); line-height: 2;
+}
+.sources a { color: var(--blue); text-decoration: none; transition: color 0.2s; }
+.sources a:hover { color: var(--accent); }
+
+/* Note row */
+.note-row { margin-top: 6px; font-size: 0.8em; color: var(--text-dim); line-height: 1.7; padding: 0 4px; }
+.note-row strong { color: #b0c0d8; }
+
+/* Glow divider */
+.glow-divider {
+  width: 100%; height: 1px; margin: 8px 0 36px;
+  background: linear-gradient(90deg, transparent, rgba(124,92,252,0.5) 20%, rgba(51,153,255,0.5) 50%, rgba(124,92,252,0.5) 80%, transparent);
+  border-radius: 1px;
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Tooltip */
+.tooltip-trigger { border-bottom: 1px dashed var(--text-dim); cursor: help; }
+.tooltip-box {
+  position: fixed; z-index: 2000; max-width: 320px;
+  background: rgba(14,22,40,0.96); backdrop-filter: blur(16px);
+  border: 1px solid rgba(124,92,252,0.4); border-radius: 10px;
+  padding: 14px 18px; font-size: 0.82em; color: var(--text);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6); pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+  line-height: 1.5;
+}
+.tooltip-box.show { opacity: 1; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .summary-grid { grid-template-columns: 1fr; }
+  .container { padding: 16px 10px; }
+  .hero h1 { font-size: 1.5em; }
+  table { font-size: 0.73em; }
+  .nav-links a { font-size: 0.72em; padding: 6px 10px; }
+  .feat-grid { grid-template-columns: 1fr 1fr 1fr 1fr; font-size: 0.7em; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: rgba(124,92,252,0.3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(124,92,252,0.5); }
+
+/* Year badge */
+.year-badge {
+  display: inline-block; padding: 6px 16px; border-radius: 20px;
+  background: rgba(124,92,252,0.15); color: var(--accent);
+  border: 1px solid rgba(124,92,252,0.3);
+  font-weight: 700; font-size: 0.85em; letter-spacing: 0.5px;
+}
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Sticky Navigation -->
+<nav class="nav-bar" id="navbar">
+  <span class="nav-logo">🛡️ AV Threat Report 2025–2026</span>
+  <div class="nav-links">
+    <a href="#overview" class="active">概览</a>
+    <a href="#charts">可视化</a>
+    <a href="#deepdive">深度数据</a>
+    <a href="#features">功能对比</a>
+    <a href="#scenario">场景推荐</a>
+    <a href="#battle">对决模式</a>
+    <a href="#verdict">结论</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ==================== HERO ==================== -->
+<section id="overview">
+<div class="hero">
+  <h1>威胁防护测试统计报告 2025–2026</h1>
+  <div class="subtitle">
+    Kaspersky Premium &nbsp;vs&nbsp; Bitdefender Total Security &nbsp;vs&nbsp; ESET HOME Security Essential<br>
+    数据来源：
+    <span class="lab-tag">AV-TEST</span>
+    <span class="lab-tag">AV-Comparatives</span>
+    <span class="lab-tag">SE Labs</span>
+    <span class="lab-tag">MRG Effitas</span>
+    &nbsp;|&nbsp; 统计周期：2025年全年 + 2026年Q1–Q2
+    <br><span class="year-badge" style="margin-top:10px;">📅 报告生成：2026年6月17日</span>
+  </div>
+</div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ==================== LIVE COUNTERS ==================== -->
+<div class="counter-grid reveal">
+  <div class="counter-card cc-ksn">
+    <div class="c-value" data-target="18.0" data-suffix=" / 18">0</div>
+    <div class="c-label">Kaspersky AV-TEST 最高分</div>
+  </div>
+  <div class="counter-card cc-bdf">
+    <div class="c-value" data-target="18.0" data-suffix=" / 18">0</div>
+    <div class="c-label">Bitdefender AV-TEST 最高分</div>
+  </div>
+  <div class="counter-card cc-est">
+    <div class="c-value" data-target="98.0" data-suffix="%">0</div>
+    <div class="c-label">ESET 离线检测率 (全场最强)</div>
+  </div>
+  <div class="counter-card" style="border-color:rgba(240,192,64,0.2);">
+    <div class="c-value" style="color:var(--gold);" data-target="3" data-suffix=" 次">0</div>
+    <div class="c-label">Kaspersky 全年误报 (19款中最低)</div>
+  </div>
+  <div class="counter-card" style="border-color:rgba(124,92,252,0.2);">
+    <div class="c-value" style="color:var(--accent);" data-target="7" data-suffix="/7">0</div>
+    <div class="c-label">ESET AV-C 全满贯 Adv+ 次数</div>
+  </div>
+  <div class="counter-card" style="border-color:rgba(60,234,170,0.2);">
+    <div class="c-value" style="color:var(--green);" data-target="97.5" data-suffix=" 分">0</div>
+    <div class="c-label">Kaspersky Procyon 性能分 (最轻量)</div>
+  </div>
+</div>
+
+<!-- ==================== SUMMARY CARDS ==================== -->
+<div class="summary-grid reveal">
+  <div class="glass-card card-ksn">
+    <h3><span class="vendor-dot dot-ksn">K</span> Kaspersky Premium</h3>
+    <ul>
+      <li><span>AV-TEST 最佳成绩</span><strong class="s-perfect">18.0 / 18.0 满分</strong></li>
+      <li><span>AV-C 年终评级</span><strong>年度最佳 · 7/7 Advanced+</strong></li>
+      <li><span>AV-C 恶意软件防护</span><strong><span class="badge badge-gold">金奖</span> · 保护率 99.99%</strong></li>
+      <li><span>AV-C 误报控制</span><strong><span class="badge badge-gold">金奖</span> · 仅 3 次 (全场最低)</strong></li>
+      <li><span>AV-C 高级威胁防护 ATP</span><strong><span class="badge badge-silver">银奖</span></strong></li>
+      <li><span>SE Labs Q4 2025</span><strong>AAA · 100% 综合准确率</strong></li>
+      <li><span>AV-C 性能 (Procyon)</span><strong class="s-perfect">97.5 分 · 三者最轻</strong></li>
+      <li><span>MRG Effitas</span><strong class="s-warn">⚠ 未参与 (地缘政治原因)</strong></li>
+    </ul>
+  </div>
+  <div class="glass-card card-bdf">
+    <h3><span class="vendor-dot dot-bdf">B</span> Bitdefender Total Security</h3>
+    <ul>
+      <li><span>AV-TEST 最佳成绩</span><strong class="s-perfect">18.0 / 18.0 满分</strong></li>
+      <li><span>AV-C 年终评级</span><strong>年度最佳产品</strong></li>
+      <li><span>AV-C 恶意软件防护</span><strong><span class="badge badge-bronze">铜奖</span> · 保护率 99.99%</strong></li>
+      <li><span>AV-C 误报控制</span><strong><span class="badge badge-bronze">铜奖</span> · 7 次误报</strong></li>
+      <li><span>AV-C 高级威胁防护 ATP</span><strong><span class="badge badge-gold">金奖</span></strong></li>
+      <li><span>SE Labs Q4 2025</span><strong>AAA · 100% 防护准确率</strong></li>
+      <li><span>AV-C 性能 (Procyon)</span><strong class="s-warn">91.9 分 · 三者最重</strong></li>
+      <li><span>MRG Effitas</span><strong class="badge badge-green">Level 1 认证 · 全季度参与</strong></li>
+    </ul>
+  </div>
+  <div class="glass-card card-est">
+    <h3><span class="vendor-dot dot-est">E</span> ESET HOME Security Essential</h3>
+    <ul>
+      <li><span>AV-TEST 最佳成绩</span><strong class="s-excel">17.5 / 18.0</strong></li>
+      <li><span>AV-C 年终评级</span><strong>年度最佳 · 7/7 Advanced+ (全场唯一全满贯)</strong></li>
+      <li><span>AV-C 恶意软件防护</span><strong>保护率 100% · 全场仅三款满分</strong></li>
+      <li><span>AV-C 误报控制</span><strong>10 次误报 (优秀级别)</strong></li>
+      <li><span>AV-C 高级威胁防护 ATP</span><strong><span class="badge badge-gold">金奖</span></strong></li>
+      <li><span>SE Labs Q4 2025</span><strong style="color:#6b7d95;">— 该季未参与家用测试</strong></li>
+      <li><span>AV-C 性能 (Procyon)</span><strong class="s-good">95.5 分 · 轻量高效</strong></li>
+      <li><span>MRG Effitas</span><strong class="badge badge-green">Level 1 认证 · 全季度参与</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== CHARTS SECTION ==================== -->
+<section id="charts">
+<div class="section-header reveal">
+  <div class="s-icon">📊</div>
+  <div class="s-title">交互式数据可视化</div>
+  <div class="s-subtitle">悬停图表查看详细数据 · 点击图例切换显示</div>
+</div>
+
+<div class="charts-row reveal">
+  <div class="chart-box">
+    <h3>🕸️ 综合能力雷达图 (11维度对比)</h3>
+    <canvas id="radarChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>📊 关键指标横向对比</h3>
+    <canvas id="barChart"></canvas>
+  </div>
+</div>
+
+<div class="charts-row reveal">
+  <div class="chart-box">
+    <h3>⚡ AV-TEST 各周期总分趋势</h3>
+    <canvas id="trendChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>🎯 系统性能影响对比 (Procyon 分数 · 越高越好)</h3>
+    <canvas id="perfChart"></canvas>
+  </div>
+</div>
+</section>
+
+<!-- ==================== DEEP DIVE TABS ==================== -->
+<section id="deepdive">
+<div class="section-header reveal">
+  <div class="s-icon">🔬</div>
+  <div class="s-title">深度数据 — 各实验室详细测试结果</div>
+  <div class="s-subtitle">点击标签页切换 · 表头可排序</div>
+</div>
+
+<div class="tab-nav reveal">
+  <button class="tab-btn active" data-tab="tab-avtest">🔬 AV-TEST</button>
+  <button class="tab-btn" data-tab="tab-avc-rw">🌐 AV-C 真实世界</button>
+  <button class="tab-btn" data-tab="tab-avc-mal">🦠 AV-C 恶意软件</button>
+  <button class="tab-btn" data-tab="tab-avc-atp">🎯 AV-C ATP/误报/性能</button>
+  <button class="tab-btn" data-tab="tab-selabs">🏅 SE Labs</button>
+  <button class="tab-btn" data-tab="tab-mrg">🎓 MRG Effitas</button>
+  <button class="tab-btn" data-tab="tab-summary">📋 综合对比总表</button>
+</div>
+
+<!-- AV-TEST Table -->
+<div class="tab-panel active" id="tab-avtest">
+  <div class="table-wrap reveal">
+    <table id="tbl-avtest">
+      <thead>
+        <tr>
+          <th data-sort="string">测试周期 <span class="sort-icon">⇅</span></th>
+          <th data-sort="string">产品 <span class="sort-icon">⇅</span></th>
+          <th data-sort="number">防护 <span class="sort-icon">⇅</span></th>
+          <th data-sort="number">性能 <span class="sort-icon">⇅</span></th>
+          <th data-sort="number">可用性 <span class="sort-icon">⇅</span></th>
+          <th data-sort="number">总分 <span class="sort-icon">⇅</span></th>
+          <th data-sort="string">0-day检出率 <span class="sort-icon">⇅</span></th>
+          <th data-sort="string">已知恶意软件 <span class="sort-icon">⇅</span></th>
+          <th data-sort="string">误报 <span class="sort-icon">⇅</span></th>
+          <th data-sort="string">认证 <span class="sort-icon">⇅</span></th>
+          <th data-sort="string">样本规模 <span class="sort-icon">⇅</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-hl"><td class="period-label" rowspan="3">2026 1–2月</td><td><span class="vn vn-ksn">K</span></td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">18.0</td><td>100%</td><td>100%</td><td>0</td><td><span class="badge badge-gold">TOP PRODUCT</span></td><td class="period-label" rowspan="3">285 0-day<br>12,728 已知</td></tr>
+        <tr class="row-hl"><td><span class="vn vn-bdf">B</span></td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">18.0</td><td>100%</td><td>100%</td><td>0</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr class="row-hl"><td><span class="vn vn-est">E</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>99.8%</td><td>100%</td><td>0</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr><td class="period-label" rowspan="3">2025 9–10月</td><td><span class="vn vn-ksn">K</span></td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">18.0</td><td>100%</td><td>100%</td><td>0</td><td><span class="badge badge-gold">TOP PRODUCT</span></td><td class="period-label" rowspan="3">358 0-day<br>18,318 已知</td></tr>
+        <tr><td><span class="vn vn-bdf">B</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>99.3–100%</td><td>100%</td><td>0–3</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr><td><span class="vn vn-est">E</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>100%</td><td>100%</td><td>极少</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr class="row-hl"><td class="period-label" rowspan="3">2025 7–8月</td><td><span class="vn vn-ksn">K</span></td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">18.0</td><td>100%</td><td>100%</td><td>0</td><td><span class="badge badge-gold">TOP PRODUCT</span></td><td class="period-label" rowspan="3">337 0-day<br>17,661 已知</td></tr>
+        <tr class="row-hl"><td><span class="vn vn-bdf">B</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>100%</td><td>100%</td><td>极少</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr class="row-hl"><td><span class="vn vn-est">E</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>100%</td><td>100%</td><td>极少</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr><td class="period-label" rowspan="3">2025 4月</td><td><span class="vn vn-ksn">K</span></td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">6.0</td><td class="s-perfect">18.0</td><td>100%</td><td>100%</td><td>0</td><td><span class="badge badge-gold">TOP PRODUCT</span></td><td class="period-label" rowspan="3">标准测试集</td></tr>
+        <tr><td><span class="vn vn-bdf">B</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>100%</td><td>100%</td><td>极少</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+        <tr><td><span class="vn vn-est">E</span></td><td class="s-perfect">6.0</td><td>5.5</td><td class="s-perfect">6.0</td><td class="s-excel">17.5</td><td>99.5%+</td><td>100%</td><td>极少</td><td><span class="badge badge-gold">TOP PRODUCT</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note-row"><strong>K</strong> = Kaspersky &nbsp;|&nbsp; <strong>B</strong> = Bitdefender &nbsp;|&nbsp; <strong>E</strong> = ESET &nbsp;|&nbsp; 0-day检出率 = 对最新真实世界恶意软件的拦截能力</p>
+</div>
+
+<!-- AV-C Real-World -->
+<div class="tab-panel" id="tab-avc-rw">
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>测试周期</th><th>产品</th><th>拦截数</th><th>被攻破</th><th>保护率</th><th>误报</th><th>集群</th><th>评级</th><th>样本数</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-hl"><td class="period-label" rowspan="3">2025 2–5月</td><td><span class="vn vn-ksn">K</span></td><td>10,030</td><td>0</td><td class="s-perfect">100%</td><td>3</td><td>Cluster 1</td><td><span class="badge badge-green">ADVANCED+</span></td><td class="period-label" rowspan="3">10,030</td></tr>
+        <tr class="row-hl"><td><span class="vn vn-bdf">B</span></td><td>10,027</td><td>3</td><td class="s-excel">99.97%</td><td>5</td><td>Cluster 1</td><td><span class="badge badge-green">ADVANCED+</span></td></tr>
+        <tr class="row-hl"><td><span class="vn vn-est">E</span></td><td>10,025</td><td>5</td><td class="s-excel">99.95%</td><td>6</td><td>Cluster 1</td><td><span class="badge badge-green">ADVANCED+</span></td></tr>
+        <tr><td class="period-label" rowspan="3">2025 7–10月</td><td><span class="vn vn-ksn">K</span></td><td>—</td><td>0</td><td class="s-excel">99.99%</td><td>极少</td><td>Cluster 1</td><td><span class="badge badge-green">ADVANCED+</span></td><td class="period-label" rowspan="3">9,995</td></tr>
+        <tr><td><span class="vn vn-bdf">B</span></td><td>—</td><td>1</td><td class="s-excel">99.99%</td><td>极少</td><td>Cluster 1</td><td><span class="badge badge-green">ADVANCED+</span></td></tr>
+        <tr><td><span class="vn vn-est">E</span></td><td>—</td><td>0</td><td class="s-perfect">100%</td><td>极少</td><td>Cluster 1</td><td><span class="badge badge-green">ADVANCED+</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note-row">模拟用户实际上网遭遇恶意 URL 的场景。ESET 在 7–10 月达到 <strong>100% 保护率</strong> (9,995/9,995 零攻破)，为全场仅有的三款满分产品之一。</p>
+</div>
+
+<!-- AV-C Malware -->
+<div class="tab-panel" id="tab-avc-mal">
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>测试周期</th><th>产品</th><th>离线检测率</th><th>在线检测率</th><th>在线保护率</th><th>误报</th><th>集群</th><th>样本数</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-hl"><td class="period-label" rowspan="3">2025 9月</td><td><span class="vn vn-ksn">K</span></td><td>93.7%</td><td>98.1%</td><td class="s-perfect">99.99%</td><td><span class="badge badge-green">3 (全场最低)</span></td><td>Cluster 1</td><td class="period-label" rowspan="3">9,995</td></tr>
+        <tr class="row-hl"><td><span class="vn vn-bdf">B</span></td><td style="color:#6b7d95;">— (云端依赖)</td><td>98.8%</td><td class="s-perfect">99.99%</td><td>7</td><td>Cluster 1</td></tr>
+        <tr class="row-hl"><td><span class="vn vn-est">E</span></td><td class="s-excel">98.0%</td><td>98.3%</td><td class="s-perfect">100%</td><td>10</td><td>Cluster 1</td></tr>
+        <tr><td class="period-label" rowspan="3">2025 3月</td><td><span class="vn vn-ksn">K</span></td><td>89.2%</td><td>97.2%</td><td class="s-perfect">100%</td><td>极少</td><td>Cluster 1</td><td class="period-label" rowspan="3">~10,000</td></tr>
+        <tr><td><span class="vn vn-bdf">B</span></td><td>98.7%</td><td style="color:#6b7d95;">—</td><td class="s-excel">99.97%</td><td>极少</td><td>Cluster 1</td></tr>
+        <tr><td><span class="vn vn-est">E</span></td><td>96.5%</td><td>97.2%</td><td class="s-excel">99.95%</td><td>极少</td><td>Cluster 1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note-row"><strong>离线检测率</strong> = 无网络时的本地引擎能力；<strong>在线保护率</strong> = 最终防护效果 (含云端+行为阻断)。ESET 离线检测 98.0% 为三者最强；Kaspersky 在线保护率 100% (3月) 且误报控制最佳。</p>
+</div>
+
+<!-- AV-C ATP/FP/Perf -->
+<div class="tab-panel" id="tab-avc-atp">
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>测试类别</th><th>Kaspersky</th><th>Bitdefender</th><th>ESET</th><th>最佳得主</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="text-align:left;"><strong>ATP 高级威胁防护</strong><br><span style="font-size:0.8em;color:var(--text-dim);">15 种攻击向量: APT/无文件攻击/勒索软件</span></td><td><span class="badge badge-silver">银奖</span></td><td><span class="badge badge-gold">金奖</span></td><td><span class="badge badge-gold">金奖</span></td><td><span class="vn vn-bdf">B</span> / <span class="vn vn-est">E</span></td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>误报控制</strong><br><span style="font-size:0.8em;color:var(--text-dim);">扫描 ~900,000 合法文件 + 500 网站</span></td><td><span class="badge badge-gold">金奖</span><br><strong class="s-perfect">仅 3 次误报</strong><br><span style="font-size:0.78em;color:var(--text-dim);">全场 19 款最低</span></td><td><span class="badge badge-bronze">铜奖</span><br>7 次误报</td><td>10 次误报<br><span style="font-size:0.78em;color:var(--text-dim);">仍属极低级别</span></td><td><span class="vn vn-ksn">K</span></td></tr>
+        <tr><td style="text-align:left;"><strong>性能影响 4月</strong><br><span style="font-size:0.8em;color:var(--text-dim);">UL Procyon Office (基线=100)</span></td><td><strong class="s-perfect">97.5 分</strong><br><span style="font-size:0.78em;color:var(--text-dim);">排名 3/19</span></td><td><strong class="s-warn">91.9 分</strong><br><span style="font-size:0.78em;color:var(--text-dim);">排名 14/19</span></td><td><strong class="s-good">95.5 分</strong><br><span style="font-size:0.78em;color:var(--text-dim);">排名 8/19</span></td><td><span class="vn vn-ksn">K</span></td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>性能影响 9月</strong><br><span style="font-size:0.8em;color:var(--text-dim);">高端 PC (i7 + 16GB + SSD)</span></td><td><span class="badge badge-green">ADVANCED+</span></td><td><span class="badge badge-red">未获 ADVANCED+</span></td><td><span class="badge badge-green">ADVANCED+</span></td><td><span class="vn vn-ksn">K</span> / <span class="vn vn-est">E</span></td></tr>
+        <tr><td style="text-align:left;"><strong>2025 年终综合大奖</strong><br><span style="font-size:0.8em;color:var(--text-dim);">Consumer Summary Report · 7 项测试</span></td><td><span class="badge badge-gold">年度最佳</span><br><span style="font-size:0.78em;">7/7 Adv+ · 恶意防护金 · 误报金</span></td><td><span class="badge badge-gold">年度最佳</span><br><span style="font-size:0.78em;">ATP金 · 真实世界银</span></td><td><span class="badge badge-gold">年度最佳</span><br><span style="font-size:0.78em;">7/7 Adv+ · ATP金 · 唯一全满贯</span></td><td><strong>三款均获<br>年度最佳</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SE Labs -->
+<div class="tab-panel" id="tab-selabs">
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>测试周期</th><th>测试类别</th><th>Kaspersky</th><th>Bitdefender</th><th>ESET</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-hl"><td class="period-label">2026 Q1</td><td>家用反恶意软件</td><td colspan="3"><span class="badge badge-blue">全部参与测试 — 详细报告已发布 (AMTSO 认证)</span></td></tr>
+        <tr><td class="period-label" rowspan="2">2025 Q4</td><td>家用反恶意软件</td><td><span class="badge badge-gold">AAA</span><br><span class="s-perfect">100%</span> 防护<br><span class="s-perfect">100%</span> 综合</td><td style="color:var(--text-dim);">参与小型企业测试<br>(AAA · 100% 防护)</td><td style="color:var(--text-dim);">该季度未参与<br>家用类别测试</td></tr>
+        <tr><td>小型企业</td><td><span class="badge badge-gold">AAA</span> · 100%</td><td><span class="badge badge-gold">AAA</span> · 100%</td><td style="color:var(--text-dim);">—</td></tr>
+        <tr class="row-hl"><td class="period-label">2025 Q1–Q3</td><td>家用</td><td><span class="badge badge-gold">AAA</span> · 连续满分</td><td><span class="badge badge-gold">AAA</span> · 高准确率</td><td><span class="badge badge-gold">AAA</span> · 高准确率</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note-row">SE Labs 使用完整攻击链模型 (URL → 下载 → 执行 → 驻留) 测试。AAA = 最高评级。</p>
+</div>
+
+<!-- MRG Effitas -->
+<div class="tab-panel" id="tab-mrg">
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>测试周期</th><th>评估类型</th><th>Kaspersky</th><th>Bitdefender</th><th>ESET</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-hl"><td class="period-label">2026 Q2</td><td>消费者 360°</td><td rowspan="5" style="text-align:center; background:rgba(255,85,119,0.05);"><strong class="s-warn">⚠ 未参与</strong><br><span style="font-size:0.78em;color:var(--text-dim);">MRG Effitas 为英国实验室，<br>卡巴斯基未纳入 2025-2026 测试</span></td><td><span class="badge badge-green">已参与</span></td><td><span class="badge badge-green">已参与</span></td></tr>
+        <tr class="row-hl"><td class="period-label">2026 Q1</td><td>消费者 360°</td><td><span class="badge badge-green">已参与</span></td><td><span class="badge badge-green">已参与</span></td></tr>
+        <tr><td class="period-label">2025 Q4</td><td>企业 360°</td><td><span class="badge badge-green">Level 1 认证</span></td><td><span class="badge badge-green">Level 1 认证</span></td></tr>
+        <tr><td class="period-label">2025 Q3</td><td>企业 360°</td><td><span class="badge badge-green">Level 1 认证</span></td><td><span class="badge badge-green">Level 1 认证</span></td></tr>
+        <tr><td class="period-label">2025 Q2</td><td>企业 360°</td><td><span class="badge badge-green">Level 1 认证</span></td><td><span class="badge badge-green">Level 1 认证</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note-row"><strong>Level 1 认证</strong> 要求首次接触恶意软件 100% 检测/阻断，零漏报。</p>
+</div>
+
+<!-- Summary Table -->
+<div class="tab-panel" id="tab-summary">
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr><th>评测维度</th><th style="background:rgba(0,224,168,0.08);">Kaspersky Premium</th><th style="background:rgba(255,68,102,0.06);">Bitdefender Total Security</th><th style="background:rgba(51,153,255,0.06);">ESET HOME Security</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="text-align:left;"><strong>AV-TEST 年度均分</strong></td><td class="s-perfect">18.0 / 18.0</td><td class="s-perfect">17.7 / 18.0</td><td class="s-excel">17.3 / 18.0</td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>AV-C 真实世界防护率</strong></td><td class="s-perfect">~99.995%</td><td class="s-perfect">~99.98%</td><td class="s-perfect">~99.975%</td></tr>
+        <tr><td style="text-align:left;"><strong>AV-C 在线恶意软件保护率</strong></td><td class="s-perfect">99.99%–100%</td><td class="s-perfect">99.97%–99.99%</td><td class="s-perfect">99.95%–100%</td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>离线检测率 (无网络)</strong></td><td>89.2%–93.7%</td><td class="s-warn">无 — 完全依赖云端</td><td class="s-excel">96.5%–98.0% ★最佳</td></tr>
+        <tr><td style="text-align:left;"><strong>误报控制 (越低越好)</strong></td><td class="s-perfect">3 ★全场最低</td><td>7</td><td>10</td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>高级威胁防护 (ATP)</strong></td><td><span class="badge badge-silver">银奖</span></td><td><span class="badge badge-gold">金奖</span></td><td><span class="badge badge-gold">金奖</span></td></tr>
+        <tr><td style="text-align:left;"><strong>系统性能影响 (Procyon)</strong></td><td class="s-perfect">97.5 ★最轻</td><td class="s-warn">91.9 较重</td><td class="s-good">95.5</td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>SE Labs 评级</strong></td><td class="s-perfect">AAA · 100% 综合</td><td class="s-perfect">AAA · 100% 防护</td><td class="s-perfect">AAA · 高评级</td></tr>
+        <tr><td style="text-align:left;"><strong>MRG Effitas Level 1</strong></td><td class="s-warn">⚠ 未参与</td><td><span class="badge badge-green">已认证</span></td><td><span class="badge badge-green">已认证</span></td></tr>
+        <tr class="row-hl"><td style="text-align:left;"><strong>AV-C 2025 年度综合</strong></td><td><span class="badge badge-gold">年度最佳</span> · 7/7 Adv+</td><td><span class="badge badge-gold">年度最佳</span></td><td><span class="badge badge-gold">年度最佳</span> · 7/7 Adv+</td></tr>
+        <tr><td style="text-align:left;"><strong>典型年费 (5设备)</strong></td><td>~$45–75</td><td class="s-excel">~$30–40 ★最实惠</td><td>~$75–85</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ==================== FEATURE COMPARISON ==================== -->
+<section id="features">
+<div class="section-header reveal">
+  <div class="s-icon">🧩</div>
+  <div class="s-title">功能特性对比 — 三大产品核心能力矩阵</div>
+  <div class="s-subtitle">基于官方文档与独立评测整理</div>
+</div>
+
+<div class="feat-grid reveal" style="grid-template-columns: 1.4fr 1fr 1fr 1fr;">
+  <div class="feat-hdr">功能特性</div><div class="feat-hdr" style="background:rgba(0,224,168,0.1);">Kaspersky</div><div class="feat-hdr" style="background:rgba(255,68,102,0.08);">Bitdefender</div><div class="feat-hdr" style="background:rgba(51,153,255,0.08);">ESET</div>
+
+  <div class="feat-label">实时文件防护</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div>
+  <div class="feat-label">行为检测 / 启发式</div><div class="feat-yes">✔ KSN</div><div class="feat-yes">✔ ATC</div><div class="feat-yes">✔ LiveGrid</div>
+  <div class="feat-label">勒索软件回滚</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-no">—</div>
+  <div class="feat-label">防火墙</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div>
+  <div class="feat-label">VPN (含流量)</div><div class="feat-yes">✔ 无限</div><div class="feat-yes">✔ 200MB/日</div><div class="feat-no">—</div>
+  <div class="feat-label">密码管理器</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div>
+  <div class="feat-label">家长控制</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-no">—</div>
+  <div class="feat-label">安全浏览器 (沙盒)</div><div class="feat-yes">✔</div><div class="feat-yes">✔ Safepay</div><div class="feat-yes">✔</div>
+  <div class="feat-label">暗网监控</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-no">—</div>
+  <div class="feat-label">摄像头/麦克风保护</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div>
+  <div class="feat-label">反钓鱼</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div>
+  <div class="feat-label">游戏模式</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div><div class="feat-yes">✔</div>
+  <div class="feat-label">UEFI 扫描</div><div class="feat-no">—</div><div class="feat-no">—</div><div class="feat-yes">✔</div>
+  <div class="feat-label">Windows / Mac / Android / iOS</div><div class="feat-yes">全平台</div><div class="feat-yes">全平台</div><div class="feat-yes">全平台</div>
+  <div class="feat-label">Linux 支持</div><div class="feat-yes">✔</div><div class="feat-no">—</div><div class="feat-yes">✔</div>
+</div>
+</section>
+
+<!-- ==================== SCENARIO ENGINE ==================== -->
+<section id="scenario">
+<div class="scenario-wrap reveal">
+  <h3>🎯 智能场景推荐引擎</h3>
+  <p class="sc-sub">选择你最关心的使用场景，系统将基于测试数据给出最佳推荐</p>
+  <div class="scenario-options" id="scenarioOptions">
+    <button class="sc-opt" data-scene="protection">🛡️ 综合防护最强</button>
+    <button class="sc-opt" data-scene="apt">🎯 高级威胁/APT 防护</button>
+    <button class="sc-opt" data-scene="offline">📡 离线/无网络环境</button>
+    <button class="sc-opt" data-scene="performance">⚡ 老电脑/低配置</button>
+    <button class="sc-opt" data-scene="quiet">🔇 最少弹窗/误报</button>
+    <button class="sc-opt" data-scene="budget">💰 性价比最高</button>
+    <button class="sc-opt" data-scene="balanced">⚖️ 各项最均衡</button>
+  </div>
+  <div class="sc-result" id="scResult">
+    <div class="rec-vendor" id="recVendor"></div>
+    <div class="rec-reason" id="recReason"></div>
+    <div class="rec-badge" id="recBadge"></div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== BATTLE MODE ==================== -->
+<section id="battle">
+<div class="battle-wrap reveal">
+  <h3>⚔️ 产品对决模式 — 任选两款进行一对一对比</h3>
+  <p style="text-align:center;font-size:0.85em;color:var(--text-dim);margin-bottom:4px;">选择两款产品，查看它们在 11 个核心维度上的直接对比</p>
+  <div class="battle-selectors">
+    <button class="battle-sel sel-ksn" data-vendor="ksn">🛡️ Kaspersky</button>
+    <span class="battle-vs">VS</span>
+    <button class="battle-sel sel-bdf" data-vendor="bdf">🔴 Bitdefender</button>
+    <span style="color:var(--text-dim);">或</span>
+    <button class="battle-sel sel-est" data-vendor="est">🔵 ESET</button>
+  </div>
+  <div class="battle-grid" id="battleGrid">
+    <div class="battle-col" id="battleLeft"></div>
+    <div class="battle-vs-col">VS</div>
+    <div class="battle-col" id="battleRight"></div>
+  </div>
+  <div class="battle-winner" id="battleWinner">
+    <div class="winner-name" id="winnerName"></div>
+    <div id="winnerReason" style="color:var(--text-dim);font-size:0.88em;margin-top:6px;"></div>
+  </div>
+</div>
+</section>
+
+<!-- ==================== VERDICT ==================== -->
+<section id="verdict">
+<div class="verdict-wrap reveal">
+  <h3>📋 综合统计分析与购买建议</h3>
+  <div class="table-wrap" style="margin-bottom:0;">
+    <table>
+      <thead>
+        <tr><th style="text-align:left;">使用场景</th><th>最佳选择</th><th>关键原因</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>综合防护最强</td><td><span class="vn vn-ksn">Kaspersky</span></td><td>AV-TEST 4次满分 18/18，AV-C 恶意软件+误报双金奖，SE Labs 100%</td></tr>
+        <tr class="row-hl"><td>高级/针对性威胁防护</td><td><span class="vn vn-bdf">Bitdefender</span> / <span class="vn vn-est">ESET</span></td><td>AV-C ATP 双金奖，MRG Effitas Level 1 全季度认证</td></tr>
+        <tr><td>离线/无网络环境</td><td><span class="vn vn-est">ESET</span></td><td>离线检出率 96.5%–98.0%，远超对手；UEFI 扫描 + 本地启发式引擎</td></tr>
+        <tr class="row-hl"><td>老电脑/低配置/游戏机</td><td><span class="vn vn-ksn">Kaspersky</span></td><td>Procyon 97.5 分，三者中系统资源占用最小</td></tr>
+        <tr><td>极致安静 (最少弹窗)</td><td><span class="vn vn-ksn">Kaspersky</span></td><td>全年仅 3 次误报，全场 19 款产品中最低</td></tr>
+        <tr class="row-hl"><td>性价比最高</td><td><span class="vn vn-bdf">Bitdefender</span></td><td>年费约 $30–40/5 设备；含勒索软件回滚 + Safepay 隔离浏览器</td></tr>
+        <tr><td>各项最均衡 (无短板)</td><td><span class="vn vn-est">ESET</span></td><td>AV-C 2025 唯一全部 7 项测试 Advanced+ 的产品</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ==================== SOURCES ==================== -->
+<div class="sources reveal">
+  <strong>📚 数据来源 (权威独立测试实验室)：</strong><br>
+  · <a href="https://www.av-test.org/en/antivirus/home-windows/" target="_blank">AV-TEST — Windows 家庭用户防病毒测试 (2025–2026)</a>
+  &nbsp;·&nbsp; <a href="https://av-comparatives.org/consumer-summary-report-2025/" target="_blank">AV-Comparatives — Consumer Summary Report 2025</a>
+  &nbsp;·&nbsp; <a href="https://av-comparatives.org/consumer-real-world-protection-test-july-october-2025/" target="_blank">AV-C — Real-World Protection Test Jul–Oct 2025</a>
+  &nbsp;·&nbsp; <a href="https://av-comparatives.org/consumer-real-world-protection-test-february-may-2025/" target="_blank">AV-C — Real-World Protection Test Feb–May 2025</a>
+  &nbsp;·&nbsp; <a href="https://av-comparatives.org/consumer-real-world-protection-test-factsheet-feb-mar-2026/" target="_blank">AV-C — Feb–Mar 2026 Factsheet</a><br>
+  · <a href="https://av-comparatives.org/consumer-malware-protection-test-september-2025/" target="_blank">AV-C — Malware Protection Test Sep 2025</a>
+  &nbsp;·&nbsp; <a href="https://av-comparatives.org/advanced-threat-protection-atp-test-2025/" target="_blank">AV-C — Advanced Threat Protection Test 2025</a>
+  &nbsp;·&nbsp; <a href="https://av-comparatives.org/consumer-performance-test-september-2025/" target="_blank">AV-C — Performance Test Sep 2025</a>
+  &nbsp;·&nbsp; <a href="https://selabs.uk/news/se-labs-q4-2025-evaluations-put-endpoint-security-products-to-the-test-across-the-full-attack-chain/" target="_blank">SE Labs — Q4 2025 Endpoint Security</a>
+  &nbsp;·&nbsp; <a href="https://selabs.uk/reports/endpoint-security-eps-home-2026-q1/" target="_blank">SE Labs — Q1 2026 Home Anti-Malware</a>
+  &nbsp;·&nbsp; <a href="https://www.mrg-effitas.com/test-reports/" target="_blank">MRG Effitas — 360° Assessment Reports (2025–2026)</a>
+  &nbsp;·&nbsp; <a href="https://www.amtso.org/" target="_blank">AMTSO — 测试标准认证</a>
+  <br><br>
+  <em>报告生成：2026年6月17日 · 仅统计分析独立第三方实验室公开数据 · 仅供参考，不构成购买建议</em>
+</div>
+
+</div><!-- .container -->
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+// ============================================================
+// 1. PARTICLE SYSTEM
+// ============================================================
+(function(){
+  const container = document.getElementById('particles');
+  const colors = ['#7c5cfc','#00e0a8','#3399ff','#ff4466','#f0c040'];
+  for(let i=0; i<40; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random()*100+'%';
+    p.style.width = p.style.height = (1.5 + Math.random()*2.5)+'px';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.boxShadow = '0 0 '+ (6+Math.random()*12) +'px '+p.style.background;
+    p.style.animationDuration = (12+Math.random()*20)+'s';
+    p.style.animationDelay = Math.random()*15+'s';
+    container.appendChild(p);
+  }
+})();
+
+// ============================================================
+// 2. SMOOTH SCROLL & NAV ACTIVE STATE
+// ============================================================
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = [];
+navLinks.forEach(a => {
+  const id = a.getAttribute('href').slice(1);
+  const el = document.getElementById(id);
+  if(el) sections.push({ el, a });
+});
+
+function updateActiveNav() {
+  let current = sections[0];
+  sections.forEach(s => {
+    if(s.el.getBoundingClientRect().top <= 120) current = s;
+  });
+  navLinks.forEach(a => a.classList.remove('active'));
+  if(current) current.a.classList.add('active');
+}
+window.addEventListener('scroll', updateActiveNav, {passive:true});
+
+// ============================================================
+// 3. SCROLL REVEAL ANIMATION
+// ============================================================
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Trigger counter animation if inside
+      const counters = e.target.querySelectorAll('.c-value[data-target]');
+      counters.forEach(c => animateCounter(c));
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+// ============================================================
+// 4. ANIMATED COUNTERS
+// ============================================================
+function animateCounter(el) {
+  if(el.dataset.animated) return;
+  el.dataset.animated = '1';
+  const target = parseFloat(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const isFloat = el.dataset.target.includes('.');
+  const duration = 1500;
+  const start = performance.now();
+
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = target * eased;
+    el.textContent = (isFloat ? current.toFixed(1) : Math.round(current)) + suffix;
+    if(progress < 1) requestAnimationFrame(update);
+    else el.textContent = (isFloat ? target.toFixed(1) : target) + suffix;
+  }
+  requestAnimationFrame(update);
+}
+
+// Also trigger counters that are already visible on load
+setTimeout(() => {
+  document.querySelectorAll('.c-value[data-target]').forEach(c => {
+    const rect = c.getBoundingClientRect();
+    if(rect.top < window.innerHeight && rect.bottom > 0) animateCounter(c);
+  });
+}, 300);
+
+// ============================================================
+// 5. CHART.JS — RADAR CHART
+// ============================================================
+const radarCtx = document.getElementById('radarChart').getContext('2d');
+new Chart(radarCtx, {
+  type: 'radar',
+  data: {
+    labels: ['AV-TEST 均分','真实世界防护','恶意软件保护','离线检测','误报控制','ATP 高级威胁','系统性能','SE Labs 评级','MRG Effitas','功能丰富度','性价比'],
+    datasets: [
+      {
+        label: 'Kaspersky',
+        data: [100, 100, 99, 75, 98, 85, 98, 100, 0, 85, 75],
+        borderColor: '#00e0a8',
+        backgroundColor: 'rgba(0,224,168,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#00e0a8',
+        pointBorderColor: '#fff',
+        pointRadius: 4,
+        pointHoverRadius: 7,
+      },
+      {
+        label: 'Bitdefender',
+        data: [98, 98, 98, 20, 80, 100, 55, 95, 100, 90, 95],
+        borderColor: '#ff4466',
+        backgroundColor: 'rgba(255,68,102,0.06)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#ff4466',
+        pointBorderColor: '#fff',
+        pointRadius: 4,
+        pointHoverRadius: 7,
+      },
+      {
+        label: 'ESET',
+        data: [95, 97, 97, 100, 70, 100, 80, 95, 100, 70, 60],
+        borderColor: '#3399ff',
+        backgroundColor: 'rgba(51,153,255,0.06)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#3399ff',
+        pointBorderColor: '#fff',
+        pointRadius: 4,
+        pointHoverRadius: 7,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 100,
+        ticks: { stepSize: 20, color: '#6b7d95', backdropColor: 'transparent', font: {size:10} },
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        angleLines: { color: 'rgba(255,255,255,0.06)' },
+        pointLabels: { color: '#c8d6e5', font: {size:11,weight:'600'} },
+      }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#c8d6e5', padding: 20, font: {size:12}, usePointStyle: true, pointStyleWidth: 10 } },
+    }
+  }
+});
+
+// ============================================================
+// 6. CHART.JS — BAR CHART
+// ============================================================
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: ['AV-TEST均分','真实世界防护%','在线保护率%','离线检测%','误报(越少越好)','性能Procyon','性价比'],
+    datasets: [
+      { label: 'Kaspersky', data: [18, 99.995, 99.995, 91.5, 3, 97.5, 70], backgroundColor: 'rgba(0,224,168,0.7)', borderColor: '#00e0a8', borderWidth: 1.5, borderRadius: 6 },
+      { label: 'Bitdefender', data: [17.7, 99.98, 99.98, 10, 7, 91.9, 95], backgroundColor: 'rgba(255,68,102,0.6)', borderColor: '#ff4466', borderWidth: 1.5, borderRadius: 6 },
+      { label: 'ESET', data: [17.3, 99.975, 99.975, 97.3, 10, 95.5, 55], backgroundColor: 'rgba(51,153,255,0.6)', borderColor: '#3399ff', borderWidth: 1.5, borderRadius: 6 },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      y: { ticks: { color: '#6b7d95' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      x: { ticks: { color: '#c8d6e5', font: {size:10} }, grid: { display: false } },
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#c8d6e5', padding: 20, font: {size:12}, usePointStyle: true } },
+    }
+  }
+});
+
+// ============================================================
+// 7. CHART.JS — TREND CHART (AV-TEST scores over time)
+// ============================================================
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+new Chart(trendCtx, {
+  type: 'line',
+  data: {
+    labels: ['2025年4月','2025年7-8月','2025年9-10月','2026年1-2月'],
+    datasets: [
+      { label: 'Kaspersky', data: [18, 18, 18, 18], borderColor: '#00e0a8', backgroundColor: 'rgba(0,224,168,0.1)', borderWidth: 3, tension: 0.2, fill: true, pointRadius: 6, pointBackgroundColor: '#00e0a8' },
+      { label: 'Bitdefender', data: [17.5, 17.5, 17.5, 18], borderColor: '#ff4466', backgroundColor: 'rgba(255,68,102,0.08)', borderWidth: 3, tension: 0.2, fill: true, pointRadius: 6, pointBackgroundColor: '#ff4466' },
+      { label: 'ESET', data: [17.5, 17.5, 17.5, 17.5], borderColor: '#3399ff', backgroundColor: 'rgba(51,153,255,0.08)', borderWidth: 3, tension: 0.2, fill: true, pointRadius: 6, pointBackgroundColor: '#3399ff' },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      y: { min: 16, max: 18.5, ticks: { color: '#6b7d95', stepSize:0.5 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      x: { ticks: { color: '#c8d6e5', font: {size:10} }, grid: { display: false } },
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#c8d6e5', padding: 20, font: {size:12}, usePointStyle: true } },
+    }
+  }
+});
+
+// ============================================================
+// 8. CHART.JS — PERFORMANCE COMPARISON
+// ============================================================
+const perfCtx = document.getElementById('perfChart').getContext('2d');
+new Chart(perfCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Procyon 分数 (越高越好)'],
+    datasets: [
+      { label: 'Kaspersky', data: [97.5], backgroundColor: 'rgba(0,224,168,0.8)', borderColor: '#00e0a8', borderWidth: 2, borderRadius: 8, barPercentage: 0.6 },
+      { label: 'Bitdefender', data: [91.9], backgroundColor: 'rgba(255,68,102,0.7)', borderColor: '#ff4466', borderWidth: 2, borderRadius: 8, barPercentage: 0.6 },
+      { label: 'ESET', data: [95.5], backgroundColor: 'rgba(51,153,255,0.7)', borderColor: '#3399ff', borderWidth: 2, borderRadius: 8, barPercentage: 0.6 },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    indexAxis: 'y',
+    scales: {
+      x: { min: 85, max: 100, ticks: { color: '#6b7d95' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: { ticks: { color: '#c8d6e5' }, grid: { display: false } },
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#c8d6e5', padding: 20, font: {size:12}, usePointStyle: true } },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw + ' 分 (基线=100)' } }
+    }
+  }
+});
+
+// ============================================================
+// 9. TAB SWITCHING
+// ============================================================
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.tab;
+    tabBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    tabPanels.forEach(p => p.classList.remove('active'));
+    document.getElementById(targetId).classList.add('active');
+  });
+});
+
+// ============================================================
+// 10. TABLE SORTING
+// ============================================================
+document.querySelectorAll('table thead th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const table = th.closest('table');
+    const tbody = table.querySelector('tbody');
+    const idx = Array.from(th.parentElement.children).indexOf(th);
+    const sortType = th.dataset.sort;
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    // Determine direction
+    const ascending = !th.classList.contains('sorted') || th.dataset.dir === 'desc';
+    th.dataset.dir = ascending ? 'asc' : 'desc';
+
+    // Clear sorted class from all headers in this table
+    table.querySelectorAll('th').forEach(h => { h.classList.remove('sorted'); h.dataset.dir = ''; });
+    th.classList.add('sorted');
+
+    rows.sort((a, b) => {
+      let aVal = a.children[idx]?.textContent.trim() || '';
+      let bVal = b.children[idx]?.textContent.trim() || '';
+
+      // Handle rowspan: if cell is missing due to rowspan, find the actual row that has it
+      if (!a.children[idx] || a.children[idx].textContent.trim() === '') {
+        // Look upward for the rowspan source
+        let prev = a.previousElementSibling;
+        while (prev && (!prev.children[idx] || prev.children[idx].textContent.trim() === '')) {
+          prev = prev.previousElementSibling;
+        }
+        if (prev && prev.children[idx]) aVal = prev.children[idx].textContent.trim();
+      }
+      if (!b.children[idx] || b.children[idx].textContent.trim() === '') {
+        let prev = b.previousElementSibling;
+        while (prev && (!prev.children[idx] || prev.children[idx].textContent.trim() === '')) {
+          prev = prev.previousElementSibling;
+        }
+        if (prev && prev.children[idx]) bVal = prev.children[idx].textContent.trim();
+      }
+
+      if (sortType === 'number') {
+        const aNum = parseFloat(aVal.replace(/[^0-9.]/g, ''));
+        const bNum = parseFloat(bVal.replace(/[^0-9.]/g, ''));
+        return ascending ? aNum - bNum : bNum - aNum;
+      }
+      return ascending ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+    });
+
+    rows.forEach(r => tbody.appendChild(r));
+  });
+});
+
+// ============================================================
+// 11. SCENARIO ENGINE
+// ============================================================
+const scenarioData = {
+  protection: {
+    vendor: 'Kaspersky Premium',
+    cls: 'vn-ksn',
+    reason: 'AV-TEST 4次满分 18/18，AV-C 恶意软件防护金奖 + 误报控制金奖（全年仅3次，全场19款最低），SE Labs 100% 综合准确率。在防护能力、准确性和可靠性的综合表现上排名第一。',
+    badge: '<span class="badge badge-gold">🏆 综合防护之王</span>'
+  },
+  apt: {
+    vendor: 'Bitdefender / ESET',
+    cls: 'vn-bdf',
+    reason: 'AV-C 高级威胁防护 (ATP) 测试中双双获得金奖，覆盖 15 种攻击向量（APT、无文件攻击、勒索软件等）。MRG Effitas Level 1 全季度持续认证，证明在针对性攻击场景下的卓越表现。',
+    badge: '<span class="badge badge-gold">🎯 ATP 金奖得主</span>'
+  },
+  offline: {
+    vendor: 'ESET HOME Security',
+    cls: 'vn-est',
+    reason: '离线检测率高达 96.5%–98.0%，远超 Kaspersky (89.2%–93.7%) 和 Bitdefender (完全依赖云端)。独有的 UEFI 扫描 + 本地启发式引擎，是断网/隔离环境下的不二之选。',
+    badge: '<span class="badge badge-green">📡 离线之王</span>'
+  },
+  performance: {
+    vendor: 'Kaspersky Premium',
+    cls: 'vn-ksn',
+    reason: 'UL Procyon 基准测试得分 97.5 分（基线=100），在 19 款产品中排名第 3，是三者中系统资源占用最小、运行最流畅的产品。9月性能测试唯一获得 ADVANCED+ 的两款产品之一。',
+    badge: '<span class="badge badge-green">⚡ 性能冠军</span>'
+  },
+  quiet: {
+    vendor: 'Kaspersky Premium',
+    cls: 'vn-ksn',
+    reason: '全年误报仅 3 次，在 AV-Comparatives 测试的全部 19 款产品中最低。获得误报控制金奖，意味着日常使用中弹窗最少、对正常软件的干扰最小。',
+    badge: '<span class="badge badge-gold">🔇 安静之王</span>'
+  },
+  budget: {
+    vendor: 'Bitdefender Total Security',
+    cls: 'vn-bdf',
+    reason: '年费仅约 $30–40 / 5 设备，是三款中最实惠的选择。同时提供勒索软件回滚、Safepay 隔离浏览器、VPN（200MB/日）、密码管理器、家长控制等丰富功能，性价比极高。',
+    badge: '<span class="badge badge-green">💰 性价比之王</span>'
+  },
+  balanced: {
+    vendor: 'ESET HOME Security',
+    cls: 'vn-est',
+    reason: 'AV-Comparatives 2025 年唯一一款全部 7 项测试均获得 Advanced+ 评级的产品（全场唯一全满贯）。ATP 金奖 + 最强离线检测 + 轻量高效，防护、性能、误报三方面高度均衡，无短板。',
+    badge: '<span class="badge badge-gold">⚖️ 均衡之王</span>'
+  }
+};
+
+const scOpts = document.querySelectorAll('.sc-opt');
+const scResult = document.getElementById('scResult');
+scOpts.forEach(opt => {
+  opt.addEventListener('click', () => {
+    scOpts.forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    const scene = opt.dataset.scene;
+    const data = scenarioData[scene];
+    document.getElementById('recVendor').innerHTML = `<span class="${data.cls}">${data.vendor}</span>`;
+    document.getElementById('recReason').textContent = data.reason;
+    document.getElementById('recBadge').innerHTML = data.badge;
+    scResult.classList.add('show');
+    scResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+});
+
+// ============================================================
+// 12. BATTLE MODE
+// ============================================================
+const battleData = {
+  ksn: {
+    name: 'Kaspersky Premium',
+    cls: 'vn-ksn',
+    color: '#00e0a8',
+    stats: [
+      { label: 'AV-TEST 最高分', val: '18.0 / 18.0', winner: true },
+      { label: 'AV-C 真实世界防护率', val: '~99.995%', winner: true },
+      { label: 'AV-C 在线恶意软件保护率', val: '99.99%–100%', winner: true },
+      { label: '离线检测率', val: '89.2%–93.7%' },
+      { label: '误报次数 (全年)', val: '3 次 ★最低', winner: true },
+      { label: 'ATP 高级威胁防护', val: '银奖' },
+      { label: 'Procyon 性能分', val: '97.5 ★最轻', winner: true },
+      { label: 'SE Labs 评级', val: 'AAA · 100%', winner: true },
+      { label: 'MRG Effitas', val: '⚠ 未参与' },
+      { label: 'AV-C 年度评级', val: '年度最佳 · 7/7 Adv+' },
+      { label: '典型年费', val: '~$45–75' },
+    ]
+  },
+  bdf: {
+    name: 'Bitdefender Total Security',
+    cls: 'vn-bdf',
+    color: '#ff4466',
+    stats: [
+      { label: 'AV-TEST 最高分', val: '18.0 / 18.0', winner: true },
+      { label: 'AV-C 真实世界防护率', val: '~99.98%' },
+      { label: 'AV-C 在线恶意软件保护率', val: '99.97%–99.99%' },
+      { label: '离线检测率', val: '无 — 完全依赖云端' },
+      { label: '误报次数 (全年)', val: '7 次' },
+      { label: 'ATP 高级威胁防护', val: '金奖 ★', winner: true },
+      { label: 'Procyon 性能分', val: '91.9 较重' },
+      { label: 'SE Labs 评级', val: 'AAA · 100% 防护', winner: true },
+      { label: 'MRG Effitas', val: 'Level 1 认证 ★', winner: true },
+      { label: 'AV-C 年度评级', val: '年度最佳' },
+      { label: '典型年费', val: '~$30–40 ★最实惠', winner: true },
+    ]
+  },
+  est: {
+    name: 'ESET HOME Security',
+    cls: 'vn-est',
+    color: '#3399ff',
+    stats: [
+      { label: 'AV-TEST 最高分', val: '17.5 / 18.0' },
+      { label: 'AV-C 真实世界防护率', val: '~99.975%' },
+      { label: 'AV-C 在线恶意软件保护率', val: '99.95%–100%' },
+      { label: '离线检测率', val: '96.5%–98.0% ★最佳', winner: true },
+      { label: '误报次数 (全年)', val: '10 次' },
+      { label: 'ATP 高级威胁防护', val: '金奖 ★', winner: true },
+      { label: 'Procyon 性能分', val: '95.5' },
+      { label: 'SE Labs 评级', val: 'AAA · 高评级' },
+      { label: 'MRG Effitas', val: 'Level 1 认证 ★', winner: true },
+      { label: 'AV-C 年度评级', val: '年度最佳 · 7/7 Adv+ (唯一全满贯)', winner: true },
+      { label: '典型年费', val: '~$75–85' },
+    ]
+  }
+};
+
+let battleSelected = [];
+const battleSels = document.querySelectorAll('.battle-sel');
+const battleGrid = document.getElementById('battleGrid');
+const battleWinner = document.getElementById('battleWinner');
+
+battleSels.forEach(sel => {
+  sel.addEventListener('click', () => {
+    const vendor = sel.dataset.vendor;
+    if (sel.classList.contains('selected')) {
+      sel.classList.remove('selected');
+      battleSelected = battleSelected.filter(v => v !== vendor);
+    } else {
+      if (battleSelected.length >= 2) {
+        // Deselect oldest
+        const old = battleSelected.shift();
+        document.querySelector(`.battle-sel[data-vendor="${old}"]`)?.classList.remove('selected');
+      }
+      sel.classList.add('selected');
+      battleSelected.push(vendor);
+    }
+    updateBattle();
+  });
+});
+
+function updateBattle() {
+  if (battleSelected.length !== 2) {
+    battleGrid.classList.remove('show');
+    battleWinner.classList.remove('show');
+    return;
+  }
+  battleGrid.classList.add('show');
+  const [v1, v2] = battleSelected;
+  const d1 = battleData[v1], d2 = battleData[v2];
+
+  let score1 = 0, score2 = 0;
+  let html1 = `<h4 style="color:${d1.color}">${d1.name}</h4>`;
+  let html2 = `<h4 style="color:${d2.color}">${d2.name}</h4>`;
+
+  d1.stats.forEach((s, i) => {
+    const s2 = d2.stats[i];
+    const w1 = s.winner, w2 = s2.winner;
+    if (w1 && !w2) score1++;
+    if (w2 && !w1) score2++;
+    const cls1 = (w1 && !w2) ? 's-perfect' : '';
+    const cls2 = (w2 && !w1) ? 's-perfect' : '';
+    html1 += `<div class="battle-stat"><span class="bs-label">${s.label}</span><span class="bs-val ${cls1}">${s.val}</span></div>`;
+    html2 += `<div class="battle-stat"><span class="bs-label">${s2.label}</span><span class="bs-val ${cls2}">${s2.val}</span></div>`;
+  });
+
+  document.getElementById('battleLeft').innerHTML = html1;
+  document.getElementById('battleRight').innerHTML = html2;
+
+  // Winner determination
+  battleWinner.classList.add('show');
+  if (score1 > score2) {
+    document.getElementById('winnerName').innerHTML = `<span style="color:${d1.color}">🏆 ${d1.name}</span> 胜出！`;
+    document.getElementById('winnerReason').textContent = `在 11 项指标中 ${score1} 项领先 vs ${score2} 项`;
+  } else if (score2 > score1) {
+    document.getElementById('winnerName').innerHTML = `<span style="color:${d2.color}">🏆 ${d2.name}</span> 胜出！`;
+    document.getElementById('winnerReason').textContent = `在 11 项指标中 ${score2} 项领先 vs ${score1} 项`;
+  } else {
+    document.getElementById('winnerName').innerHTML = `<span style="color:var(--gold)">🤝 旗鼓相当！</span>`;
+    document.getElementById('winnerReason').textContent = `双方各 ${score1} 项领先，需根据具体需求选择`;
+  }
+}
+
+// ============================================================
+// 13. TOOLTIP SYSTEM
+// ============================================================
+// (Lightweight — tooltip for any element with data-tooltip attr)
+let tooltipEl = null;
+document.addEventListener('mouseover', (e) => {
+  const trigger = e.target.closest('[data-tooltip]');
+  if (!trigger) { if(tooltipEl) tooltipEl.classList.remove('show'); return; }
+  if (!tooltipEl) {
+    tooltipEl = document.createElement('div');
+    tooltipEl.className = 'tooltip-box';
+    document.body.appendChild(tooltipEl);
+  }
+  tooltipEl.textContent = trigger.dataset.tooltip;
+  const rect = trigger.getBoundingClientRect();
+  tooltipEl.style.left = rect.left + rect.width/2 + 'px';
+  tooltipEl.style.top = rect.top - 10 + 'px';
+  tooltipEl.style.transform = 'translate(-50%, -100%)';
+  tooltipEl.classList.add('show');
+});
+document.addEventListener('mouseout', (e) => {
+  if (tooltipEl && !e.target.closest('[data-tooltip]')) tooltipEl.classList.remove('show');
+});
+</script>
+
+</body>
+</html>
